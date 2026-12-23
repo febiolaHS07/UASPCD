@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#282036">
+<title>Morfologi Citra — Laboratorium PCD</title>
+<link rel="stylesheet" href="style.css">
+<script src="algorithms.js" defer></script>
+<script src="compression.js" defer></script>
+<script src="morphology.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <a href="#" class="brand"><span class="logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>morfologi<span class="brand-accent">lab.</span></span></a>
+  <span class="top-note">Laboratorium pengolahan citra digital</span>
+  <div class="top-actions"><button class="ghost" id="demoBtn">Muat contoh</button><label class="button-primary upload">＋ Unggah citra<input id="fileA" type="file" accept="image/*,.rle,.huf"></label></div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-caption">LABORATORIUM</div>
+    <nav id="nav" aria-label="Kategori pengolahan"></nav>
+    <div class="sidebar-bottom"><div class="dot"><span></span> Pemrosesan lokal</div><p>Gambar diproses di browser, tanpa server.</p><button class="text-button" id="helpBtn">Panduan penggunaan ↗</button></div>
+  </aside>
+  <main>
+    <section class="intro"><div><div class="eyebrow" id="sectionLabel">FITUR PILIHAN · NPM AKHIR 2</div><h1 id="heading">Morfologi citra</h1><p id="description"></p></div><div class="file-info"><span class="file-icon">▧</span><div><strong id="fileName">Contoh uji</strong><span id="dimensions"></span></div></div></section>
+    <section class="control-panel">
+      <div class="method-area"><label for="method">Metode</label><select id="method"></select></div>
+      <div id="params" class="params"></div>
+      <div class="run-actions"><button id="runBtn" class="button-primary">Terapkan</button><button id="resetBtn" class="ghost">Reset</button></div>
+      <div id="referencePanel" class="reference-panel hidden"><div><b>Citra B / referensi</b><span id="referenceName">Belum dipilih</span></div><label class="ghost upload">Unggah B<input id="fileB" type="file" accept="image/*"></label><button class="ghost" id="demoB">Contoh B</button></div>
+    </section>
+    <div class="work-heading"><h2>Pratinjau citra</h2><span id="status" role="status" aria-live="polite"></span></div>
+    <section id="workspace" class="workspace">
+      <article class="image-card"><div class="image-card-header"><div><span class="card-label">INPUT</span><h3>Citra asli</h3></div><span class="image-tag" id="inputTag">RGB</span></div><div class="canvas-box"><canvas id="original" aria-label="Citra asli"></canvas></div><div class="image-footer"><span id="originalMeta"></span><span>Asli</span></div></article>
+      <article class="image-card hidden" id="binaryCard"><div class="image-card-header"><div><span class="card-label">MASK INPUT</span><h3>Citra biner</h3></div><button class="icon-btn" id="downloadBinary" title="Unduh mask PNG" aria-label="Unduh citra biner">↓</button></div><div class="canvas-box"><canvas id="binaryMask" aria-label="Citra biner"></canvas></div><div class="image-footer"><span id="binaryMeta"></span><span>Putih = objek</span></div></article>
+      <article class="image-card hidden" id="referenceCard"><div class="image-card-header"><div><span class="card-label">INPUT</span><h3>Citra B</h3></div><span class="image-tag">RGB</span></div><div class="canvas-box"><canvas id="refCanvas" aria-label="Citra referensi"></canvas></div><div class="image-footer"><span id="refMeta"></span></div></article>
+      <article class="image-card result-card" id="firstCard"><div class="image-card-header"><div><span class="card-label">HASIL</span><h3 id="resultTitle">Hasil</h3></div><button class="icon-btn" id="downloadA" title="Unduh hasil PNG" aria-label="Unduh hasil pertama">↓</button></div><div class="canvas-box"><canvas id="result" aria-label="Hasil pertama"></canvas></div><div class="image-footer"><span id="resultMeta"></span><span id="resultType">Grayscale</span></div></article>
+      <article class="image-card result-card hidden" id="secondCard"><div class="image-card-header"><div><span class="card-label">HASIL</span><h3 id="secondTitle">Hasil kedua</h3></div><button class="icon-btn" id="downloadB" title="Unduh hasil PNG" aria-label="Unduh hasil kedua">↓</button></div><div class="canvas-box"><canvas id="result2" aria-label="Hasil kedua"></canvas></div><div class="image-footer"><span id="secondMeta"></span><span id="secondType">Grayscale</span></div></article>
+      <article class="image-card result-card morph-card hidden" id="erosionCard"><div class="image-card-header"><div><span class="card-label">HASIL</span><h3>Erosion</h3></div><button class="icon-btn" id="download-erosion" title="Unduh Erosion PNG" aria-label="Unduh Erosion">↓</button></div><div class="canvas-box"><canvas id="erosionCanvas" aria-label="Hasil Erosion"></canvas></div><div class="image-footer"><span>Mengecilkan objek</span><span id="erosionMeta"></span></div></article>
+      <article class="image-card result-card morph-card hidden" id="dilationCard"><div class="image-card-header"><div><span class="card-label">HASIL</span><h3>Dilation</h3></div><button class="icon-btn" id="download-dilation" title="Unduh Dilation PNG" aria-label="Unduh Dilation">↓</button></div><div class="canvas-box"><canvas id="dilationCanvas" aria-label="Hasil Dilation"></canvas></div><div class="image-footer"><span>Memperbesar objek</span><span id="dilationMeta"></span></div></article>
+      <article class="image-card result-card morph-card hidden" id="openingCard"><div class="image-card-header"><div><span class="card-label">HASIL</span><h3>Opening</h3></div><button class="icon-btn" id="download-opening" title="Unduh Opening PNG" aria-label="Unduh Opening">↓</button></div><div class="canvas-box"><canvas id="openingCanvas" aria-label="Hasil Opening"></canvas></div><div class="image-footer"><span>Menghilangkan objek kecil</span><span id="openingMeta"></span></div></article>
+      <article class="image-card result-card morph-card hidden" id="closingCard"><div class="image-card-header"><div><span class="card-label">HASIL</span><h3>Closing</h3></div><button class="icon-btn" id="download-closing" title="Unduh Closing PNG" aria-label="Unduh Closing">↓</button></div><div class="canvas-box"><canvas id="closingCanvas" aria-label="Hasil Closing"></canvas></div><div class="image-footer"><span>Menutup celah kecil</span><span id="closingMeta"></span></div></article>
+    </section>
+    <section id="morphPanel" class="panel morph-panel hidden">
+      <div class="se-section">
+        <h2>Structuring element</h2>
+        <p>Square dengan pusat pada sel tengah.</p>
+        <div id="seMatrix" class="se-matrix" aria-label="Matriks structuring element"></div>
+        <div id="seInfo" class="se-info"></div>
+      </div>
+      <div class="morph-data">
+        <div class="panel-heading"><div><h2>Perbandingan luas objek</h2><p>Semua hasil dihitung dari mask biner yang sama.</p></div></div>
+        <div id="morphTable" class="morph-table"></div>
+        <p class="method-note">Luas objek adalah jumlah piksel putih, bukan ukuran geometris dalam cm². Tambah dan hilang dihitung per piksel terhadap mask input.</p>
+      </div>
+    </section>
+    <section id="compressionPanel" class="panel hidden">
+      <div class="panel-heading"><div><h2>Perbandingan pemampatan</h2><p id="compressionSubtitle"></p></div><span class="image-tag" id="rawSize"></span></div>
+      <div id="compressionMetrics" class="compression-table"></div>
+      <p class="method-note" id="compressionNote"></p>
+      <div class="hidden" id="compressionExample"></div>
+    </section>
+    <section id="histPanel" class="panel hidden"><div class="panel-heading"><div><h2>Distribusi intensitas</h2><p id="histSubtitle"></p></div><span class="image-tag" id="histUnit"></span></div><div class="hist-grid"><div><h3>Citra asli</h3><canvas id="histA" width="600" height="210" aria-label="Histogram citra asli"></canvas></div><div id="histResult"><h3>Hasil</h3><canvas id="histB" width="600" height="210" aria-label="Histogram citra hasil"></canvas></div></div><div class="legend" id="histLegend"></div></section>
+    <section class="detail-grid">
+      <article class="panel theory"><div class="panel-heading"><div><h2>Cara kerja</h2><p id="theorySummary"></p></div></div><div id="formula"></div><p id="methodNote" class="method-note"></p></article>
+      <article class="panel analysis"><div class="panel-heading"><div><h2>Analisis hasil</h2><p id="analysisSummary"></p></div></div><div id="metrics"></div><p id="interpretation" class="interpretation"></p></article>
+    </section>
+    <footer>Morfologi Lab <span>·</span> Praktikum PCD <span>·</span> HTML Canvas & JavaScript</footer>
+  </main>
+</div>
+<dialog id="help"><div class="dialog-head"><h2>Panduan singkat</h2><button id="closeHelp" class="icon-btn">×</button></div><ol><li>Unggah citra A atau gunakan gambar contoh.</li><li>Pilih kategori serta metode yang akan diuji. Morfologi bekerja pada mask biner: putih adalah objek, hitam adalah latar.</li><li>Atur parameter; untuk operasi dua citra, unggah citra B.</li><li>Klik Terapkan. Bandingkan citra asli dan hasil beserta analisis.</li><li>Gunakan tombol panah bawah pada kartu hasil untuk mengunduh PNG. Pada pemampatan, tabel hasil menyediakan file JPEG, RLE, atau Huffman asli.</li></ol><p>Reset mengembalikan parameter metode. Setiap operasi dimulai dari citra asli; tidak ada perubahan permanen pada file masukan.</p></dialog>
+</body>
+</html>
